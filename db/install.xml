@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="local/trainingfeedbacksystem/db" VERSION="2025070100" COMMENT="XMLDB file for Moodle local/trainingfeedbacksystem"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd">
+
+    <TABLES>
+
+        <!-- Table to store learner feedback -->
+        <TABLE NAME="tf_studentfb" COMMENT="Stores student feedback responses">
+            <FIELDS>
+                <FIELD NAME="id" TYPE="int" LENGTH="10" UNSIGNED="true" NOTNULL="true" SEQUENCE="true"/>
+                <FIELD NAME="userid" TYPE="int" LENGTH="10" UNSIGNED="true" NOTNULL="true"/>
+                <FIELD NAME="manager_userid" TYPE="int" LENGTH="10" UNSIGNED="true" NOTNULL="true"/>
+                <FIELD NAME="courseid" TYPE="int" LENGTH="10" UNSIGNED="true" NOTNULL="true"/>
+                <FIELD NAME="question_1" TYPE="text" NOTNULL="false"/>
+                <FIELD NAME="question_2" TYPE="text" NOTNULL="false"/>
+                <FIELD NAME="question_3" TYPE="text" NOTNULL="false"/>
+                <FIELD NAME="question_4" TYPE="text" NOTNULL="false" COMMENT="Stored as JSON array"/>
+                <FIELD NAME="question_5" TYPE="text" NOTNULL="false"/>
+                <FIELD NAME="question_6" TYPE="int" LENGTH="1" NOTNULL="false" DEFAULT="0"/>
+                <FIELD NAME="question_6_b" TYPE="text" NOTNULL="false"/>
+                <FIELD NAME="question_7" TYPE="text" NOTNULL="false"/>
+                <FIELD NAME="question_8" TYPE="text" NOTNULL="false"/>
+                <FIELD NAME="timecreated" TYPE="int" LENGTH="10" UNSIGNED="true" NOTNULL="true"/>
+                <FIELD NAME="timemodified" TYPE="int" LENGTH="10" UNSIGNED="true" NOTNULL="true"/>
+            </FIELDS>
+            <KEYS>
+                <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+                <KEY NAME="usercourseuniq" TYPE="unique" FIELDS="userid, courseid"/>
+                <KEY NAME="userfk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+                <KEY NAME="managerfk" TYPE="foreign" FIELDS="manager_userid" REFTABLE="user" REFFIELDS="id"/>
+                <KEY NAME="coursefk" TYPE="foreign" FIELDS="courseid" REFTABLE="course" REFFIELDS="id"/>
+            </KEYS>
+        </TABLE>
+
+        <!-- Table to map users to their line managers -->
+        <TABLE NAME="tf_staffmanagers" COMMENT="Maps learners to their line managers">
+            <FIELDS>
+                <FIELD NAME="id" TYPE="int" LENGTH="10" UNSIGNED="true" NOTNULL="true" SEQUENCE="true"/>
+                <FIELD NAME="userid" TYPE="int" LENGTH="10" UNSIGNED="true" NOTNULL="true"/>
+                <FIELD NAME="manager_userid" TYPE="int" LENGTH="10" UNSIGNED="true" NOTNULL="true"/>
+            </FIELDS>
+            <KEYS>
+                <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+                <KEY NAME="useruniq" TYPE="unique" FIELDS="userid"/>
+                <KEY NAME="userfk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+                <KEY NAME="managerfk" TYPE="foreign" FIELDS="manager_userid" REFTABLE="user" REFFIELDS="id"/>
+            </KEYS>
+        </TABLE>
+
+        <!-- Manager Feedback Table -->
+        <TABLE NAME="tf_managerfb" COMMENT="Stores manager feedback on staff performance">
+            <FIELDS>
+                <FIELD NAME="id" TYPE="int" LENGTH="10" UNSIGNED="true" NOTNULL="true" SEQUENCE="true"/>
+                <FIELD NAME="manager_userid" TYPE="int" LENGTH="10" UNSIGNED="true" NOTNULL="true"/>
+                <FIELD NAME="staff_userid" TYPE="int" LENGTH="10" UNSIGNED="true" NOTNULL="true"/>
+                <FIELD NAME="courseid" TYPE="int" LENGTH="10" UNSIGNED="true" NOTNULL="true"/>
+                <FIELD NAME="question_1" TYPE="text" NOTNULL="false"/>
+                <FIELD NAME="question_2" TYPE="text" NOTNULL="false"/>
+                <FIELD NAME="question_3" TYPE="text" NOTNULL="false"/>
+                <FIELD NAME="question_4" TYPE="text" NOTNULL="false"/>
+                <FIELD NAME="timecreated" TYPE="int" LENGTH="10" UNSIGNED="true" NOTNULL="true"/>
+                <FIELD NAME="timemodified" TYPE="int" LENGTH="10" UNSIGNED="true" NOTNULL="true"/>
+            </FIELDS>
+            <KEYS>
+                <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+                <KEY NAME="uniquefb" TYPE="unique" FIELDS="manager_userid, staff_userid, courseid"/>
+                <KEY NAME="managerfk" TYPE="foreign" FIELDS="manager_userid" REFTABLE="user" REFFIELDS="id"/>
+                <KEY NAME="stafffk" TYPE="foreign" FIELDS="staff_userid" REFTABLE="user" REFFIELDS="id"/>
+                <KEY NAME="coursefk" TYPE="foreign" FIELDS="courseid" REFTABLE="course" REFFIELDS="id"/>
+            </KEYS>
+        </TABLE>
+
+        <TABLE NAME="tf_lm_post" COMMENT="Three-month post-programme line manager review linked to a student's feedback">
+            <FIELDS>
+                <FIELD NAME="id" TYPE="int" LENGTH="10" UNSIGNED="true" NOTNULL="true" SEQUENCE="true"/>
+                <FIELD NAME="student_feedback_id" TYPE="int" LENGTH="10" UNSIGNED="true" NOTNULL="true"/>
+                <FIELD NAME="question_1" TYPE="text" NOTNULL="true" COMMENT="Relevance of the training to employee's role"/>
+                <FIELD NAME="question_2" TYPE="text" NOTNULL="false" COMMENT="Quality of employee's engagement with the training"/>
+                <FIELD NAME="question_3" TYPE="text" NOTNULL="false" COMMENT="Employee's ability to apply what they learned to their role"/>
+                <!-- Store JSON as TEXT in Moodle. -->
+                <FIELD NAME="question_4" TYPE="text" NOTNULL="false" COMMENT="JSON: What did the employee do well after the training? (specific areas)"/>
+                <FIELD NAME="question_5" TYPE="text" NOTNULL="false" COMMENT="JSON: How has the employee applied learning to work? (specific areas)"/>
+                <FIELD NAME="question_6" TYPE="text" NOTNULL="false" COMMENT="How has the employee applied what they learned to their work? (free text)"/>
+                <FIELD NAME="question_7" TYPE="text" NOTNULL="false" COMMENT="Impact of learning on performance or department"/>
+                <FIELD NAME="question_8" TYPE="text" NOTNULL="false" COMMENT="Suggestions for future learning activities"/>
+           
+                <FIELD NAME="timecreated" TYPE="int" LENGTH="10" UNSIGNED="true" NOTNULL="true" DEFAULT="0"/>
+                <FIELD NAME="timemodified" TYPE="int" LENGTH="10" UNSIGNED="true" NOTNULL="true" DEFAULT="0"/>
+            </FIELDS>
+            <KEYS>
+                <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+                <KEY NAME="studentfb_fk" TYPE="foreign" FIELDS="student_feedback_id" REFTABLE="tf_studentfb" REFFIELDS="id"/>
+                <!-- Optional (recommended): ensure only one 3-month review per student feedback -->
+                <!-- <KEY NAME="studentfb_unique" TYPE="unique" FIELDS="student_feedback_id"/> -->
+            </KEYS>
+        </TABLE>
+
+        
+         <TABLE NAME="tf_email_log" COMMENT="Email sends for training feedback">
+            <FIELDS>
+                <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+                <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+                <FIELD NAME="type" TYPE="char" LENGTH="50" NOTNULL="true"/>
+                <FIELD NAME="touserid" TYPE="int" LENGTH="10" NOTNULL="false"/>
+                <FIELD NAME="toemail" TYPE="char" LENGTH="255" NOTNULL="false"/>
+                <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+                <FIELD NAME="submissionid" TYPE="int" LENGTH="10" NOTNULL="false"/>
+                <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true"/>
+            </FIELDS>
+            <KEYS>
+                <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+            </KEYS>
+            <INDEXES>
+                <INDEX NAME="type_idx" UNIQUE="false" FIELDS="type"/>
+                <INDEX NAME="course_idx" UNIQUE="false" FIELDS="courseid"/>
+                <INDEX NAME="user_idx" UNIQUE="false" FIELDS="touserid"/>
+            </INDEXES>
+        </TABLE>
+
+
+    </TABLES>
+</XMLDB>
